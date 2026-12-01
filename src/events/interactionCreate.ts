@@ -4,6 +4,7 @@ import { log, logError } from "../lib/log";
 import { createChartAllEmbed, createChartDiffEmbed } from "../lib/archive/arcaea/chart";
 import type { Difficulty } from "../lib/arcaea/types";
 import { getSongJacket } from "../lib/arcaea/get";
+import { WHITELIST } from "../lib/env";
 
 export const name = Events.InteractionCreate;
 export const on = true;
@@ -13,6 +14,32 @@ const { test_commands, test_users } = cfg;
 test_users.push(process.env.OWNER_ID as string);
 
 export async function execute(interaction: Interaction) {
+  // do nothing if server is not whitelisted (given in .env)
+  if (!WHITELIST.has(interaction.guildId || "x")) {
+    if (interaction.isChatInputCommand()) {
+      await interaction.reply({
+        content: "this server is not whitelisted! contact hikari (\\@sakurahikxri) for more info.",
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    if (interaction.isAutocomplete()) {
+      await interaction.respond([]);
+      return;
+    }
+
+    if (interaction.isRepliable()) {
+      await interaction.reply({
+        content: "this server is not whitelisted! contact hikari (\\@sakurahikxri) for more info.",
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+
+    return;
+  }
+
   if (interaction.isChatInputCommand()) {
     log(`${interaction.user.username} - ${interaction.guild?.name || "Direct Message"}: ${interaction.commandName}`);
 
