@@ -14,7 +14,9 @@ export async function autocomplete(interaction: AutocompleteInteraction) {
   const focus = interaction.options.getFocused(true);
   const text = focus.value.toLowerCase();
 
-  const filtered = getReactionList().filter((reaction) => reaction.name.toLowerCase().includes(text));
+  const filtered = getReactionList().filter((reaction) => reaction.name.toLowerCase().includes(text)).slice(0, 24);
+
+  filtered.push({ name: "--- show all ---", value: "show-all" });
 
   await interaction.respond(filtered);
 }
@@ -26,6 +28,17 @@ export async function execute(interaction: ChatInputCommandInteraction) {
   if (!name) {
     await interaction.reply({
       content: "invalid input! (name is required!)",
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
+  if (name === "show-all") {
+    const fullObj = getReactionList();
+    const fullList = fullObj.map(obj => obj.name);
+
+    await interaction.reply({
+      content: "\`\`\`" + fullList.join("\n") + "\`\`\`",
       flags: MessageFlags.Ephemeral,
     });
     return;
